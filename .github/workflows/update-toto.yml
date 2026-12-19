@@ -1,0 +1,132 @@
+name: Update Singapore Toto Draws & Dashboards
+
+on:
+  schedule:
+    # Mon, Thu, and Fri (special/Hong Bao draws) at 7:30 PM SGT (11:30 UTC) and 9:30 PM SGT (13:30 UTC)
+    - cron: '30 11 * * 1,4,5'
+    - cron: '30 13 * * 1,4,5'
+
+  push:
+    paths:
+      - 'PastData.xlsx'
+
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Update mode: auto (fetch Singapore Pools) or manual (enter draw below)'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - manual
+      draw:
+        description: 'Manual mode: Draw # (e.g. 4245)'
+        required: false
+        type: string
+      date:
+        description: 'Manual mode: Draw date YYYY-MM-DD (e.g. 2026-12-21)'
+        required: false
+        type: string
+      numbers:
+        description: 'Manual mode: 6 main numbers comma-separated (e.g. 5,13,14,22,30,39)'
+        required: false
+        type: string
+      add:
+        description: 'Manual mode: Additional number 1-49 (e.g. 20)'
+        required: false
+        type: string
+      force_rebuild:
+        description: 'Force rebuild of all 3 HTML dashboards even if no new draw was added'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: toto-data-update
+  cancel-in-progress: false
+
+jobs:
+  update-and-rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch or append latest draw
+        id: fetch
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_DRAW: ${{ inputs.draw }}
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_NUMBERS: ${{ inputs.numbers }}
+          INPUT_ADD: ${{ inputs.add }}
+        run: |
+          if [ "$EVENT_NAME" = "push" ]; then
+            echo "status=pushed_xlsx" >> "$GITHUB_OUTPUT"
+            echo "added_count=1" >> "$GITHUB_OUTPUT"
+            echo "summary=PastData.xlsx pushed directly" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$INPUT_MODE" = "manual" ]; then
+            python fetch_latest_draw.py --manual \
+              --draw "$INPUT_DRAW" \
+              --date "$INPUT_DATE" \
+              --numbers "$INPUT_NUMBERS" \
+              --add "$INPUT_ADD"
+          else
+            # Scheduled cron or manual auto-mode: exit cleanly if remote site blocks cloud IPs
+            python fetch_latest_draw.py --auto --allow-fetch-fail
+          fi
+
+      - name: Rebuild all 3 HTML dashboards
+        id: rebuild
+        if: >-
+          steps.fetch.outputs.added_count != '0' ||
+          github.event_name == 'push' ||
+          inputs.force_rebuild == true
+        run: python update_all.py
+
+      - name: Commit and push updated data & HTMLs
+        id: push
+        if: steps.rebuild.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add PastData.xlsx model1_random_ev.html model2a_nonrandom_hitrate.html model2b_nonrandom_arbitrage.html
+          if git diff --cached --quiet; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "No file changes to commit."
+          else
+            MSG="chore(toto): update draws & rebuild dashboards (${{ steps.fetch.outputs.summary }}) [skip ci]"
+            git commit -m "$MSG"
+            git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Write job summary
+        if: always()
+        run: |
+          {
+            echo "## Singapore Toto Update Summary"
+            echo "- **Trigger:** \`${{ github.event_name }}\`"
+            echo "- **Fetch status:** \`${{ steps.fetch.outputs.status }}\`"
+            echo "- **New draws added:** \`${{ steps.fetch.outputs.added_count }}\`"
+            echo "- **Details:** ${{ steps.fetch.outputs.summary }}"
+            echo "- **Dashboards rebuilt & pushed:** \`${{ steps.push.outputs.pushed || 'false' }}\`"
+            if [ "${{ steps.fetch.outputs.status }}" = "fetch_failed" ]; then
+              echo ""
+              echo "> **Fallback:** Automatic fetch was unreachable or blocked from GitHub's cloud runner. Click **Run workflow → mode: manual** above to enter the draw in 10 seconds, or upload \`PastData.xlsx\` directly."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
