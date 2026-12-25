@@ -22,6 +22,12 @@ from scipy.optimize import minimize
 from scipy.special import logsumexp
 
 from diagnostics import load_toto_data
+from prediction_log import (
+    PREDICTION_LOG_CSS,
+    build_prediction_log_js,
+    record_model_prediction,
+    render_prediction_log_html,
+)
 from toto_live_data import (
     LIVE_DATA_CSS,
     LIVE_DATA_HTML,
@@ -3715,12 +3721,38 @@ window.TotoDataSync.init((draws, nextInfo, source) => {
     DATA.next_draw.target_dow = nextInfo.dayName;
     setRecomputingBanner(false);
     renderEntireDashboard();
+    if (window.TotoPredictionLog && DATA && DATA.next_draw && DATA.next_draw.scenarios) {
+      const emp = DATA.next_draw.scenarios.empirical;
+      window.TotoPredictionLog.update(draws, {
+        model_key: "model2a",
+        target_draw: nextInfo.draw,
+        target_date: nextInfo.date,
+        target_dow: nextInfo.dayName,
+        source_draw: draws[draws.length - 1].draw,
+        top5: emp.top5_tickets.map(t => t.balls),
+        top_add: emp.top5_add && emp.top5_add.length ? emp.top5_add[0].ball : null,
+        summary: `Empirical · Hit>=3 ${(emp.top5_tickets[0].p_hit3plus * 100).toFixed(2)}% · EFP $${emp.top5_tickets[0].efp.toFixed(3)}`,
+      });
+    }
   } else {
     setRecomputingBanner(true, `Recomputing Model 2A live on ${draws.length.toLocaleString()} draws (target Draw #${nextInfo.draw})...`);
     setTimeout(() => {
       try {
         DATA = recomputeModel2ALive(draws, nextInfo);
         renderEntireDashboard();
+        if (window.TotoPredictionLog && DATA && DATA.next_draw && DATA.next_draw.scenarios) {
+          const emp = DATA.next_draw.scenarios.empirical;
+          window.TotoPredictionLog.update(draws, {
+            model_key: "model2a",
+            target_draw: nextInfo.draw,
+            target_date: nextInfo.date,
+            target_dow: nextInfo.dayName,
+            source_draw: draws[draws.length - 1].draw,
+            top5: emp.top5_tickets.map(t => t.balls),
+            top_add: emp.top5_add && emp.top5_add.length ? emp.top5_add[0].ball : null,
+            summary: `Empirical · Hit>=3 ${(emp.top5_tickets[0].p_hit3plus * 100).toFixed(2)}% · EFP $${emp.top5_tickets[0].efp.toFixed(3)}`,
+          });
+        }
       } finally {
         setRecomputingBanner(false);
       }
@@ -3730,10 +3762,12 @@ window.TotoDataSync.init((draws, nextInfo, source) => {
 """
 
 
-def generate_html_dashboard(payload: dict, embedded_draws: list[list], output_path: Path) -> None:
+def generate_html_dashboard(payload: dict, embedded_draws: list[list], pred_log: dict, output_path: Path) -> None:
     """Render self-contained interactive HTML/CSS/JS dashboard for Model 2A using the unified shared UI."""
     data_json = json.dumps(payload, separators=(",", ":"))
     live_js = build_live_data_js(embedded_draws)
+    pred_log_js = build_prediction_log_js("model2a", pred_log)
+    pred_log_html = render_prediction_log_html()
     embedded_sig = {
         "n_draws": len(embedded_draws),
         "first_draw": int(embedded_draws[0][0]),
@@ -3766,6 +3800,7 @@ def generate_html_dashboard(payload: dict, embedded_draws: list[list], output_pa
 <style>
 {shared_css}
 {LIVE_DATA_CSS}
+{PREDICTION_LOG_CSS}
 
 /* === Model 2A Component Styles (Using Unified Design System Tokens) === */
 .recompute-banner {{
@@ -4165,11 +4200,16 @@ def generate_html_dashboard(payload: dict, embedded_draws: list[list], output_pa
     </div>
   </section>
 
+  {pred_log_html}
+
   {unified_footer}
 </main>
 
 <script>
 {live_js}
+</script>
+<script>
+{pred_log_js}
 </script>
 <script>
 window.__MODEL2A_EMBEDDED_PAYLOAD__ = {data_json};
@@ -4328,7 +4368,21 @@ def main() -> None:
     }
 
     embedded_draws = serialize_draws_compact(df)
-    generate_html_dashboard(payload, embedded_draws, html_path)
+    emp_sc = next_draw["scenarios"]["empirical"]
+    t5_emp = emp_sc["top5_tickets"]
+    top_add_emp = emp_sc["top5_add"][0]["ball"] if emp_sc.get("top5_add") else None
+    pred_log = record_model_prediction(
+        df=df,
+        model_key="model2a",
+        target_draw=int(next_draw["target_draw"]),
+        target_date=str(next_draw["target_date"]),
+        target_dow=str(next_draw["target_dow"]),
+        source_draw=int(df["draw"].iloc[-1]),
+        top5=[tk["balls"] for tk in t5_emp],
+        top_add=top_add_emp,
+        summary=f"Empirical · Hit>=3 {t5_emp[0]['p_hit3plus']*100:.2f}% · EFP ${t5_emp[0]['efp']:.3f}",
+    )
+    generate_html_dashboard(payload, embedded_draws, pred_log, html_path)
     elapsed = time.perf_counter() - t0
 
     # Print comprehensive terminal summary

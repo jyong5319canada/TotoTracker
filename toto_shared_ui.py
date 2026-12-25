@@ -4,6 +4,19 @@ shared across all 3 Singapore Toto HTML dashboards so all 3 pages look and feel 
 
 from __future__ import annotations
 
+from pathlib import Path
+
+VERSION_FILE = Path(__file__).resolve().parent / "VERSION"
+
+
+def get_app_version() -> str:
+    """Read current SemVer string from VERSION file."""
+    if VERSION_FILE.exists():
+        val = VERSION_FILE.read_text(encoding="utf-8").strip()
+        if val:
+            return val
+    return "1.0.0"
+
 MODEL_META = {
     "model1": {
         "href": "model1_random_ev.html",
@@ -148,6 +161,19 @@ html, body {{
 .toto-brand-sub {{
   font-size: 11px;
   color: var(--muted);
+}}
+.toto-ver-pill {{
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  vertical-align: middle;
 }}
 .toto-nav-tabs {{
   display: flex;
@@ -620,6 +646,7 @@ html, body {{
 
 def render_unified_nav(active_key: str) -> str:
     """Return identical sticky top nav bar across all 3 pages."""
+    ver = get_app_version()
     tabs_html = []
     for key in ("model1", "model2a", "model2b"):
         m = MODEL_META[key]
@@ -635,7 +662,7 @@ def render_unified_nav(active_key: str) -> str:
         '    <div class="toto-brand">\n'
         '      <div class="toto-brand-mark">6/49</div>\n'
         '      <div class="toto-brand-text">\n'
-        '        <span class="toto-brand-title">Singapore Toto Quantitative Suite</span>\n'
+        f'        <span class="toto-brand-title">Singapore Toto Quantitative Suite <span class="toto-ver-pill">v{ver}</span></span>\n'
         '        <span class="toto-brand-sub">9×6 Asymmetric Slip · Live PastData Engine</span>\n'
         '      </div>\n'
         '    </div>\n'
@@ -668,9 +695,10 @@ def render_spotlight_shell(active_key: str, controls_html: str = "") -> str:
 
 def render_unified_footer(model_summary: str) -> str:
     """Return unified footer across all 3 pages."""
+    ver = get_app_version()
     return (
         '<footer class="toto-footer">\n'
         f'  <div id="totoFooterLeft">{model_summary}</div>\n'
-        '  <div id="totoFooterRight">Singapore Toto 6/49 · 100% Offline Standalone Dashboard · Educational Quantitative Analysis</div>\n'
+        f'  <div id="totoFooterRight">v{ver} · Singapore Toto 6/49 · 100% Offline Standalone Dashboard · Educational Quantitative Analysis</div>\n'
         '</footer>'
     )

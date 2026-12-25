@@ -1,0 +1,722 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-25T05:15:18Z",
+  "entries": [
+    {
+      "target_draw": 4247,
+      "target_date": "2026-12-28",
+      "target_dow": "Monday",
+      "source_draw": 4246,
+      "logged_at": "2026-12-25",
+      "app_version": "1.1.0",
+      "status": "pending",
+      "actual": null,
+      "models": {
+        "model1": {
+          "top5": [
+            [
+              41,
+              43,
+              44,
+              46,
+              47,
+              49
+            ],
+            [
+              34,
+              42,
+              44,
+              45,
+              46,
+              49
+            ],
+            [
+              35,
+              37,
+              42,
+              44,
+              47,
+              49
+            ],
+            [
+              34,
+              41,
+              44,
+              45,
+              47,
+              48
+            ],
+            [
+              36,
+              37,
+              44,
+              46,
+              48,
+              49
+            ]
+          ],
+          "top_add": null,
+          "summary": "Solo Mult 2.21x \u00b7 Crowd 0.452x"
+        },
+        "model2a": {
+          "top5": [
+            [
+              11,
+              13,
+              17,
+              22,
+              31,
+              38
+            ],
+            [
+              5,
+              14,
+              15,
+              17,
+              22,
+              38
+            ],
+            [
+              11,
+              15,
+              17,
+              22,
+              26,
+              38
+            ],
+            [
+              11,
+              13,
+              15,
+              20,
+              22,
+              37
+            ],
+            [
+              11,
+              13,
+              15,
+              17,
+              22,
+              27
+            ]
+          ],
+          "top_add": 20,
+          "summary": "Empirical \u00b7 Hit>=3 2.01% \u00b7 EFP $0.264"
+        },
+        "model2b": {
+          "top5": [
+            [
+              22,
+              30,
+              37,
+              39,
+              46,
+              48
+            ],
+            [
+              22,
+              31,
+              37,
+              40,
+              46,
+              49
+            ],
+            [
+              22,
+              31,
+              39,
+              40,
+              46,
+              48
+            ],
+            [
+              30,
+              39,
+              40,
+              46,
+              48,
+              49
+            ],
+            [
+              30,
+              35,
+              39,
+              44,
+              46,
+              48
+            ]
+          ],
+          "top_add": 20,
+          "summary": "Edge 3.67x \u00b7 Lift 2.08x \u00b7 EV($4M) $1.034"
+        }
+      }
+    },
+    {
+      "target_draw": 4246,
+      "target_date": "2026-12-24",
+      "target_dow": "Thursday",
+      "source_draw": 4245,
+      "logged_at": "2026-12-21",
+      "app_version": "1.0.0",
+      "status": "settled",
+      "actual": {
+        "date": "2026-12-24",
+        "main": [
+          2,
+          3,
+          25,
+          26,
+          33,
+          47
+        ],
+        "add": 48
+      },
+      "models": {
+        "model1": {
+          "top5": [
+            [
+              41,
+              43,
+              44,
+              46,
+              47,
+              49
+            ],
+            [
+              34,
+              42,
+              45,
+              46,
+              47,
+              49
+            ],
+            [
+              34,
+              41,
+              44,
+              45,
+              46,
+              48
+            ],
+            [
+              35,
+              37,
+              42,
+              44,
+              47,
+              49
+            ],
+            [
+              32,
+              39,
+              44,
+              45,
+              46,
+              49
+            ]
+          ],
+          "top_add": null,
+          "summary": "Solo Mult 2.21x \u00b7 Crowd 0.453x",
+          "scores": [
+            {
+              "matches": 1,
+              "add_hit": false,
+              "group": 0,
+              "label": "1/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 1,
+              "add_hit": false,
+              "group": 0,
+              "label": "1/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": true,
+              "group": 0,
+              "label": "0/6 +Add",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 1,
+              "add_hit": false,
+              "group": 0,
+              "label": "1/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            }
+          ],
+          "best_matches": 1,
+          "best_group": 0,
+          "prize_hits": 0
+        },
+        "model2a": {
+          "top5": [
+            [
+              10,
+              18,
+              19,
+              22,
+              28,
+              37
+            ],
+            [
+              11,
+              18,
+              22,
+              27,
+              36,
+              39
+            ],
+            [
+              15,
+              19,
+              22,
+              28,
+              36,
+              38
+            ],
+            [
+              10,
+              19,
+              22,
+              27,
+              32,
+              36
+            ],
+            [
+              15,
+              18,
+              22,
+              27,
+              28,
+              36
+            ]
+          ],
+          "top_add": 20,
+          "summary": "Empirical \u00b7 Hit>=3 1.99% \u00b7 EFP $0.264",
+          "scores": [
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            }
+          ],
+          "best_matches": 0,
+          "best_group": 0,
+          "prize_hits": 0,
+          "top_add_hit": false
+        },
+        "model2b": {
+          "top5": [
+            [
+              22,
+              30,
+              37,
+              39,
+              46,
+              48
+            ],
+            [
+              22,
+              31,
+              37,
+              40,
+              46,
+              49
+            ],
+            [
+              22,
+              31,
+              39,
+              40,
+              46,
+              48
+            ],
+            [
+              22,
+              30,
+              35,
+              39,
+              44,
+              48
+            ],
+            [
+              22,
+              31,
+              35,
+              40,
+              44,
+              49
+            ]
+          ],
+          "top_add": 20,
+          "summary": "Edge 3.83x \u00b7 Lift 2.17x \u00b7 EV($4M) $1.062",
+          "scores": [
+            {
+              "matches": 0,
+              "add_hit": true,
+              "group": 0,
+              "label": "0/6 +Add",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": true,
+              "group": 0,
+              "label": "0/6 +Add",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": true,
+              "group": 0,
+              "label": "0/6 +Add",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            }
+          ],
+          "best_matches": 0,
+          "best_group": 0,
+          "prize_hits": 0,
+          "top_add_hit": false
+        }
+      }
+    },
+    {
+      "target_draw": 4245,
+      "target_date": "2026-12-21",
+      "target_dow": "Monday",
+      "source_draw": 4244,
+      "logged_at": "2026-12-19",
+      "app_version": "1.0.0",
+      "status": "settled",
+      "actual": {
+        "date": "2026-12-21",
+        "main": [
+          1,
+          3,
+          38,
+          40,
+          44,
+          46
+        ],
+        "add": 34
+      },
+      "models": {
+        "model1": {
+          "top5": [
+            [
+              41,
+              43,
+              44,
+              46,
+              47,
+              49
+            ],
+            [
+              34,
+              42,
+              44,
+              45,
+              46,
+              49
+            ],
+            [
+              36,
+              37,
+              42,
+              44,
+              47,
+              49
+            ],
+            [
+              34,
+              41,
+              44,
+              45,
+              47,
+              48
+            ],
+            [
+              34,
+              40,
+              43,
+              45,
+              46,
+              47
+            ]
+          ],
+          "top_add": null,
+          "summary": "Solo Mult 2.21x \u00b7 Crowd 0.452x",
+          "scores": [
+            {
+              "matches": 2,
+              "add_hit": false,
+              "group": 0,
+              "label": "2/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 2,
+              "add_hit": true,
+              "group": 0,
+              "label": "2/6 +Add",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 1,
+              "add_hit": false,
+              "group": 0,
+              "label": "1/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 1,
+              "add_hit": true,
+              "group": 0,
+              "label": "1/6 +Add",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 2,
+              "add_hit": true,
+              "group": 0,
+              "label": "2/6 +Add",
+              "fixed_payout": 0
+            }
+          ],
+          "best_matches": 2,
+          "best_group": 0,
+          "prize_hits": 0
+        },
+        "model2a": {
+          "top5": [
+            [
+              5,
+              13,
+              14,
+              22,
+              30,
+              39
+            ],
+            [
+              13,
+              20,
+              22,
+              29,
+              30,
+              39
+            ],
+            [
+              5,
+              13,
+              22,
+              29,
+              30,
+              31
+            ],
+            [
+              5,
+              13,
+              17,
+              22,
+              39,
+              48
+            ],
+            [
+              11,
+              13,
+              14,
+              22,
+              29,
+              39
+            ]
+          ],
+          "top_add": 20,
+          "summary": "Empirical \u00b7 Hit>=3 1.94% \u00b7 EFP $0.255",
+          "scores": [
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 0,
+              "add_hit": false,
+              "group": 0,
+              "label": "0/6",
+              "fixed_payout": 0
+            }
+          ],
+          "best_matches": 0,
+          "best_group": 0,
+          "prize_hits": 0,
+          "top_add_hit": false
+        },
+        "model2b": {
+          "top5": [
+            [
+              22,
+              30,
+              37,
+              39,
+              46,
+              48
+            ],
+            [
+              22,
+              31,
+              37,
+              40,
+              46,
+              49
+            ],
+            [
+              22,
+              31,
+              39,
+              40,
+              46,
+              48
+            ],
+            [
+              22,
+              30,
+              39,
+              40,
+              48,
+              49
+            ],
+            [
+              8,
+              30,
+              39,
+              46,
+              48,
+              49
+            ]
+          ],
+          "top_add": 20,
+          "summary": "Edge 3.74x \u00b7 Lift 2.13x \u00b7 EV($4M) $1.042",
+          "scores": [
+            {
+              "matches": 1,
+              "add_hit": false,
+              "group": 0,
+              "label": "1/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 2,
+              "add_hit": false,
+              "group": 0,
+              "label": "2/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 2,
+              "add_hit": false,
+              "group": 0,
+              "label": "2/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 1,
+              "add_hit": false,
+              "group": 0,
+              "label": "1/6",
+              "fixed_payout": 0
+            },
+            {
+              "matches": 1,
+              "add_hit": false,
+              "group": 0,
+              "label": "1/6",
+              "fixed_payout": 0
+            }
+          ],
+          "best_matches": 2,
+          "best_group": 0,
+          "prize_hits": 0,
+          "top_add_hit": false
+        }
+      }
+    }
+  ]
+}

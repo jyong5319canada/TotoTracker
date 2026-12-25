@@ -104,7 +104,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add PastData.xlsx model1_random_ev.html model2a_nonrandom_hitrate.html model2b_nonrandom_arbitrage.html
+          git add PastData.xlsx prediction_log.json model1_random_ev.html model2a_nonrandom_hitrate.html model2b_nonrandom_arbitrage.html
           if git diff --cached --quiet; then
             echo "pushed=false" >> "$GITHUB_OUTPUT"
             echo "No file changes to commit."

@@ -19,6 +19,12 @@ from typing import Sequence
 import numpy as np
 
 from diagnostics import load_toto_data
+from prediction_log import (
+    PREDICTION_LOG_CSS,
+    build_prediction_log_js,
+    record_model_prediction,
+    render_prediction_log_html,
+)
 from toto_live_data import (
     LIVE_DATA_CSS,
     LIVE_DATA_HTML,
@@ -511,10 +517,12 @@ def generate_top5_python(u_vec: np.ndarray, z_man: float, prev_main: set[int], p
 # 5. UNIFIED LIVE SELF-CONTAINED HTML DASHBOARD GENERATOR
 # =============================================================================
 
-def build_html_dashboard(static_config: dict, embedded_draws: list[list]) -> str:
+def build_html_dashboard(static_config: dict, embedded_draws: list[list], pred_log: dict) -> str:
     """Render 100% offline, dynamically recomputing HTML/CSS/JS dashboard using shared UI system."""
     config_json = json.dumps(static_config, separators=(",", ":"))
     live_js = build_live_data_js(embedded_draws)
+    pred_log_js = build_prediction_log_js("model1", pred_log)
+    pred_log_html = render_prediction_log_html()
     shared_css = build_shared_ui_css("model1")
     unified_nav = render_unified_nav("model1")
 
@@ -540,6 +548,7 @@ def build_html_dashboard(static_config: dict, embedded_draws: list[list]) -> str
 <style>
 __SHARED_UI_CSS__
 __LIVE_DATA_CSS__
+__PRED_LOG_CSS__
 
 /* ============================================================================
    MODEL 1 SPECIFIC DARK-THEME COMPONENTS (9x6 BET SLIP, SCORER, WHEEL, EV)
@@ -1172,11 +1181,16 @@ E[Payout_g | win, S] = Pool_g · (1 − e⁻λ) / λ</code>
     </div>
   </section>
 
+  __PRED_LOG_HTML__
+
   __UNIFIED_FOOTER__
 </main>
 
 <script>
 __LIVE_DATA_JS__
+</script>
+<script>
+__PRED_LOG_JS__
 </script>
 
 <script>
@@ -2549,6 +2563,18 @@ document.getElementById("overlayToggle").querySelectorAll("button").forEach(btn 
 // Boot via shared TotoDataSync
 window.TotoDataSync.init((draws, nextInfo, source) => {
   recomputeAndRender(draws, nextInfo, source);
+  if (window.TotoPredictionLog && LIVE && LIVE.top5 && LIVE.top5.length) {
+    window.TotoPredictionLog.update(draws, {
+      model_key: "model1",
+      target_draw: nextInfo.draw,
+      target_date: nextInfo.date,
+      target_dow: nextInfo.dayName,
+      source_draw: draws[draws.length - 1].draw,
+      top5: LIVE.top5.map(t => t.nums),
+      top_add: null,
+      summary: `Solo Mult ${LIVE.top5[0].solo_mult.toFixed(2)}x · Crowd ${LIVE.top5[0].q_rel.toFixed(3)}x`,
+    });
+  }
 });
 </script>
 </body>
@@ -2558,11 +2584,14 @@ window.TotoDataSync.init((draws, nextInfo, source) => {
         template
         .replace("__SHARED_UI_CSS__", shared_css)
         .replace("__LIVE_DATA_CSS__", LIVE_DATA_CSS)
+        .replace("__PRED_LOG_CSS__", PREDICTION_LOG_CSS)
         .replace("__UNIFIED_NAV__", unified_nav)
         .replace("__LIVE_DATA_HTML__", LIVE_DATA_HTML)
         .replace("__SPOTLIGHT_HTML__", spotlight_html)
+        .replace("__PRED_LOG_HTML__", pred_log_html)
         .replace("__UNIFIED_FOOTER__", footer_html)
         .replace("__LIVE_DATA_JS__", live_js)
+        .replace("__PRED_LOG_JS__", pred_log_js)
         .replace("__CONFIG_JSON__", config_json)
     )
 
@@ -2601,7 +2630,23 @@ def main() -> None:
         "scenarios": DRAW_SCENARIOS,
     }
     embedded_draws = serialize_draws_compact(df)
-    html_content = build_html_dashboard(static_config, embedded_draws)
+    # Record upcoming draw prediction into persistent prediction_log.json
+    last_dt = last_row["date"]
+    wd = int(last_dt.dayofweek)
+    add_days = {0: 3, 1: 2, 2: 1, 3: 4, 4: 3, 5: 2, 6: 1}[wd]
+    next_dt = last_dt + __import__("datetime").timedelta(days=add_days)
+    pred_log = record_model_prediction(
+        df=df,
+        model_key="model1",
+        target_draw=int(last_row["draw"]) + 1,
+        target_date=next_dt.strftime("%Y-%m-%d"),
+        target_dow=next_dt.day_name(),
+        source_draw=int(last_row["draw"]),
+        top5=[t["nums"] for t in top5],
+        top_add=None,
+        summary=f"Solo Mult {top5[0]['solo_mult']:.2f}x · Crowd {top5[0]['q_rel']:.3f}x",
+    )
+    html_content = build_html_dashboard(static_config, embedded_draws, pred_log)
     html_path.write_text(html_content, encoding="utf-8")
 
     print("=" * 78)

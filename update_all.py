@@ -10,8 +10,11 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+import json
+import re
 
 from diagnostics import load_toto_data
+from prediction_log import load_prediction_log, reconcile_log_with_df, save_prediction_log
 
 
 SCRIPTS = [
@@ -49,6 +52,18 @@ def main() -> int:
         html_path = root / html_name
         size_kb = html_path.stat().st_size / 1024 if html_path.exists() else 0.0
         print(f"[OK] Updated {html_name} ({size_kb:.1f} KB) in {dt:.1f}s")
+
+    # Final sync: ensure all 3 HTMLs embed the complete 3-model prediction_log.json
+    log_data = reconcile_log_with_df(load_prediction_log(), df)
+    save_prediction_log(log_data)
+    log_json = json.dumps(log_data, separators=(",", ":"))
+    pat = re.compile(r"window\.__TOTO_EMBEDDED_PRED_LOG__\s*=\s*\{.*?\};", flags=re.DOTALL)
+    for _, _, html_name in SCRIPTS:
+        hp = root / html_name
+        if hp.exists():
+            txt = hp.read_text(encoding="utf-8")
+            updated_txt = pat.sub(lambda _: f"window.__TOTO_EMBEDDED_PRED_LOG__ = {log_json};", txt, count=1)
+            hp.write_text(updated_txt, encoding="utf-8")
 
     total = time.perf_counter() - t0_all
     print("\n" + "=" * 72)

@@ -3,6 +3,15 @@
 All notable changes to the **Singapore Toto Quantitative Suite** are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [1.1.0] - 2026-12-25
+### Added
+- **Previously Predicted Draws Log (`prediction_log.py`, `prediction_log.json`)**:
+  - Persistent audit trail of pre-draw Top 5 ticket predictions (and Top Additional ball for Models 2A & 2B) across all 3 models, backfilled with authentic historical predictions for Draws `#4245` (`2026-12-21`) and `#4246` (`2026-12-24`) plus upcoming Draw `#4247` (`2026-12-28`).
+  - Automatic reconciliation and official Singapore Toto Group 1–7 scoring whenever new draws arrive in `PastData.xlsx` (both via `update_all.py` / GitHub Actions and live in-browser when using `+ Add Latest Draw` or uploading `PastData.xlsx`).
+  - Unified **Previously Predicted Draws Log** card embedded in all 3 HTML dashboards with **This Model** and **Compare All 3 Models** views, aggregate scorecard, and color-highlighted matched balls.
+- **Version Badge**: Displays active semantic version (`v1.1.0`) from `VERSION` in the shared navigation bar and footer across all 3 dashboards.
+- Updated `.github/workflows/update-toto.yml` to commit and sync `prediction_log.json` automatically after every draw.
+
 ## [1.0.0] - 2026-12-19
 ### Added
 - Three standalone offline quantitative prediction dashboards:

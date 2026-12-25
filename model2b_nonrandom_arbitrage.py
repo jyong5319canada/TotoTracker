@@ -34,6 +34,12 @@ import numpy as np
 import pandas as pd
 
 from diagnostics import load_toto_data
+from prediction_log import (
+    PREDICTION_LOG_CSS,
+    build_prediction_log_js,
+    record_model_prediction,
+    render_prediction_log_html,
+)
 from toto_live_data import (
     LIVE_DATA_CSS,
     LIVE_DATA_HTML,
@@ -2938,10 +2944,12 @@ const Model2BLiveEngine = (function() {
 """
 
 
-def generate_html(payload: dict[str, Any], embedded_draws: list[list], out_path: Path) -> None:
+def generate_html(payload: dict[str, Any], embedded_draws: list[list], pred_log: dict[str, Any], out_path: Path) -> None:
     """Write completely self-contained offline interactive HTML dashboard with unified UI & live PastData sync."""
     data_json = json.dumps(payload, separators=(",", ":"))
     live_data_js = build_live_data_js(embedded_draws)
+    pred_log_js = build_prediction_log_js("model2b", pred_log)
+    pred_log_html = render_prediction_log_html()
     shared_css = build_shared_ui_css("model2b")
     nav_html = render_unified_nav("model2b")
     spot_controls_html = (
@@ -2966,6 +2974,7 @@ def generate_html(payload: dict[str, Any], embedded_draws: list[list], out_path:
 <style>
 {shared_css}
 {LIVE_DATA_CSS}
+{PREDICTION_LOG_CSS}
 
   /* === Model 2B Component Styles (built strictly on unified design tokens) === */
   .recompute-banner {{
@@ -3721,11 +3730,16 @@ P<sub>t</sub>(S | H<sub>t&minus;1</sub>) = Z<sub>t</sub><sup>&minus;1</sup> exp(
     </div>
   </section>
 
+  {pred_log_html}
+
   {footer_html}
 </main>
 
 <script>
 {live_data_js}
+</script>
+<script>
+{pred_log_js}
 </script>
 <script>
 {LIVE_MODEL2B_ENGINE_JS}
@@ -4533,6 +4547,19 @@ function applyDatasetAndRender(draws, nextInfo) {{
     updateDynamicHeaders();
     renderBacktest();
     renderAll();
+    if (window.TotoPredictionLog && DATA && DATA.top5 && DATA.top5.length) {{
+      const bestAdd = (DATA.balls || []).reduce((best, b) => (!best || (b.add_rel_weight || 0) > (best.add_rel_weight || 0)) ? b : best, null);
+      window.TotoPredictionLog.update(draws, {{
+        model_key: "model2b",
+        target_draw: nextInfo.draw,
+        target_date: nextInfo.date,
+        target_dow: nextInfo.dayName,
+        source_draw: draws[draws.length - 1].draw,
+        top5: DATA.top5.map(t => t.balls),
+        top_add: bestAdd ? bestAdd.num : null,
+        summary: `Edge ${{DATA.top5[0].edge_ratio.toFixed(2)}}x · Lift ${{DATA.top5[0].draw_lift.toFixed(2)}}x · EV($4M) $${{DATA.top5[0].ev_4m.toFixed(3)}}`,
+      }});
+    }}
     return;
   }}
 
@@ -4547,6 +4574,19 @@ function applyDatasetAndRender(draws, nextInfo) {{
     updateDynamicHeaders();
     renderBacktest();
     renderAll();
+    if (window.TotoPredictionLog && DATA && DATA.top5 && DATA.top5.length) {{
+      const bestAdd = (DATA.balls || []).reduce((best, b) => (!best || (b.add_rel_weight || 0) > (best.add_rel_weight || 0)) ? b : best, null);
+      window.TotoPredictionLog.update(draws, {{
+        model_key: "model2b",
+        target_draw: nextInfo.draw,
+        target_date: nextInfo.date,
+        target_dow: nextInfo.dayName,
+        source_draw: draws[draws.length - 1].draw,
+        top5: DATA.top5.map(t => t.balls),
+        top_add: bestAdd ? bestAdd.num : null,
+        summary: `Edge ${{DATA.top5[0].edge_ratio.toFixed(2)}}x · Lift ${{DATA.top5[0].draw_lift.toFixed(2)}}x · EV($4M) $${{DATA.top5[0].ev_4m.toFixed(3)}}`,
+      }});
+    }}
   }}, 15);
 }}
 
@@ -4756,7 +4796,19 @@ def main() -> None:
 
     d4245["backtest"] = backtest
     embedded_draws = serialize_draws_compact(df)
-    generate_html(d4245, embedded_draws, html_path)
+    best_add_2b = max(d4245["balls"], key=lambda b: b.get("add_rel_weight", 0.0))["num"]
+    pred_log = record_model_prediction(
+        df=df,
+        model_key="model2b",
+        target_draw=int(next_info["draw_num"]),
+        target_date=str(next_info["date"]),
+        target_dow=str(next_info["day"]),
+        source_draw=int(df["draw"].iloc[-1]),
+        top5=[r["balls"] for r in d4245["top5"]],
+        top_add=best_add_2b,
+        summary=f"Edge {d4245['top5'][0]['edge_ratio']:.2f}x · Lift {d4245['top5'][0]['draw_lift']:.2f}x · EV($4M) ${d4245['top5'][0]['ev_4m']:.3f}",
+    )
+    generate_html(d4245, embedded_draws, pred_log, html_path)
     print(f"\nGenerated standalone HTML dashboard: {html_path} ({html_path.stat().st_size:,} bytes)")
     print(f"Total runtime: {time.perf_counter() - t0:.2f}s")
 
